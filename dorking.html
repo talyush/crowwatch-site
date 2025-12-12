@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>What is Google Dorking?</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #0d0d0d;
+            font-family: "Courier New", monospace;
+            color: #efefef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 80%;
+            max-width: 900px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 30px;
+            border-radius: 12px;
+            backdrop-filter: blur(6px);
+            box-shadow: 0 0 25px rgba(0,0,0,0.7);
+            animation: fadeIn 0.7s ease-in-out;
+        }
+
+        h1 {
+            font-size: 32px;
+            color: #6bffe3;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        h2 {
+            color: #6bffe3;
+            margin-top: 30px;
+            margin-bottom: 8px;
+        }
+
+        p, li {
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .highlight {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 10px;
+            border-radius: 6px;
+            border-left: 3px solid #6bffe3;
+            margin: 15px 0;
+        }
+
+        code {
+            background: rgba(255, 255, 255, 0.12);
+            padding: 4px 6px;
+            border-radius: 4px;
+            font-size: 14px;
+            color: #baffea;
+        }
+
+        a {
+            color: #6bffe3;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>What is Google Dorking?</h1>
+
+        <p>
+            Google Dorking (also called <strong>Google Hacking</strong>) is the art of using advanced search operators 
+            to uncover information that was never meant to be publicly accessible.  
+            It turns Google into a <strong>reconnaissance tool</strong> — a passive, stealthy method to map digital exposure.
+        </p>
+
+        <h2>🔹 Why It Matters</h2>
+        <p>
+            Misconfigured servers, forgotten backups, open directories, exposed admin panels, and sensitive files  
+            often end up indexed by search engines.  
+            With the right queries, these hidden resources become visible.
+        </p>
+
+        <h2>🔹 Core Operators</h2>
+        <div class="highlight">
+            <p><code>site:</code> — Limits results to a specific domain</p>
+            <p><code>inurl:</code> — Searches inside URLs</p>
+            <p><code>intitle:</code> — Searches inside page titles</p>
+            <p><code>intext:</code> — Searches inside page content</p>
+            <p><code>filetype:</code> — Filters by file extension</p>
+        </div>
+
+        <h2>🔹 Practical Examples</h2>
+        <div class="highlight">
+            <p><code>filetype:env "DB_PASSWORD"</code> – leaked environment variables</p>
+            <p><code>intitle:"index of" backup</code> – open backup directories</p>
+            <p><code>inurl:admin site:gov</code> – exposed government admin panels</p>
+            <p><code>filetype:sql "password"</code> – exposed database dumps</p>
+        </div>
+
+        <h2>🔹 Ethical Use</h2>
+        <p>
+            Google Dorking is a core part of ethical reconnaissance.  
+            No exploitation. No active interference.  
+            Just visibility — revealing the digital shadows people forget to hide.
+        </p>
+
+        <h2>🔹 The Philosophy</h2>
+        <div class="highlight">
+            <strong>“The web reveals more than it hides — to those who know what to search for.”</strong>
+        </div>
+
+        <p style="text-align:center; margin-top:30px;">
+            <a href="main.html">&larr; Back to Home</a>
+        </p>
+    </div>
+</body>
+</html>
+

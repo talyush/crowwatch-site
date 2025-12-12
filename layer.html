@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CrowWatch Layer</title>
+<link href="https://fonts.googleapis.com/css2?family=Ubuntu+Mono&display=swap" rel="stylesheet">
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  font-family: 'Ubuntu Mono', monospace;
+  background: #000;
+  overflow: hidden;
+  color: #0ff; 
+  cursor: default;
+}
+
+/* -------------------- Kayan kod efekti (arka plan) -------------------- */
+#code-rain {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.rain-char {
+  position: absolute;
+  color: #0ff;
+  font-size: 14px;
+  line-height: 1.2;
+  user-select: none;
+  opacity: 0.12;
+  transition: opacity 0.3s;
+}
+
+/* -------------------- Terminal kutusu -------------------- */
+#layer-content {
+  position: relative;
+  z-index: 2;
+  width: 90%;
+  max-width: 1000px;
+  margin: 50px auto;
+  padding: 30px;
+  background: rgba(0,0,0,0.88);
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+  line-height: 1.4;
+  font-size: 18px;
+  color: #0ff;
+  border: 1px solid #00ffdd;
+  box-sizing: border-box;
+}
+
+/* Kod bloğu görünümü */
+.code-block {
+  background: rgba(0,255,255,0.05);
+  border: 1px solid #0ff;
+  padding: 15px;
+  margin: 20px 0;
+  font-size: 16px;
+  line-height: 1.3;
+  white-space: pre;
+  overflow-x: auto;
+  color: #0ff;
+}
+
+/* Leave Me Here mesajı */
+.leave {
+  color: #00f;
+  font-weight: bold;
+  margin-top: 20px;
+  display: block;
+}
+
+/* Terminal prompt satırı */
+#prompt-line {
+  margin-top: 15px;
+}
+
+/* Yanıp sönen imleç */
+.cursor {
+  display: inline-block;
+  width: 8px;
+  background: #0ff;
+  margin-left: 2px;
+  animation: blink 0.8s steps(1) infinite;
+}
+
+@keyframes blink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}
+</style>
+</head>
+<body>
+
+<div id="code-rain"></div>
+
+<div id="layer-content">
+  <div id="terminal-output"></div>
+  <div id="prompt-line" style="display:none;">
+    <span>&gt; </span><span id="prompt-input"></span><span class="cursor"></span>
+  </div>
+</div>
+
+<script>
+/* -------------------- Kayan kod algoritması -------------------- */
+const codeRainEl = document.getElementById('code-rain');
+const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+-=[]{}|;:<>,.?/';
+const totalChars = 300;
+let rainChars = [];
+
+function createRainChars() {
+  for(let i=0; i<totalChars; i++){
+    const span = document.createElement('span');
+    span.classList.add('rain-char');
+    span.textContent = chars.charAt(Math.floor(Math.random()*chars.length));
+    span.style.left = Math.random()*window.innerWidth+'px';
+    span.style.top = Math.random()*window.innerHeight+'px';
+    rainChars.push({el:span, speed:1+Math.random()*3});
+    codeRainEl.appendChild(span);
+  }
+}
+
+function updateRain(){
+  rainChars.forEach(c=>{
+    let top = parseFloat(c.el.style.top);
+    top += c.speed;
+    if(top > window.innerHeight) top = -20;
+    c.el.style.top = top+'px';
+    if(Math.random()<0.05){
+      c.el.textContent = chars.charAt(Math.floor(Math.random()*chars.length));
+    }
+  });
+}
+
+createRainChars();
+setInterval(updateRain, 50);
+
+window.addEventListener('resize', ()=>{
+  rainChars.forEach(c=>{
+    c.el.style.left = Math.random()*window.innerWidth+'px';
+  });
+});
+
+/* -------------------- TYPEWRITER İÇERİK -------------------- */
+const terminalOutput = document.getElementById('terminal-output');
+
+const contentBlocks = [
+  "signal: accepted",
+  "origin: unknown",
+  "access_level: root",
+  "",
+  "initiating deep layer inspection...",
+  "",
+  `// CrowWatch deep snippet
+def monitor_signal(signal):
+    if signal == "unknown":
+        access = "restricted"
+    else:
+        access = "granted"
+    return access
+
+encoded_flag = "P\\x7F{fvpnt y\\x7aq}"
+# transform the signal, recover the truth`,
+  "",
+  "hidden pathways unlocked. proceed with caution...",
+  "# leave_me_here.exe"
+];
+
+let blockIndex = 0;
+
+function typeLine(text, isCodeBlock, callback) {
+  const container = document.createElement('div');
+  if(isCodeBlock) container.classList.add('code-block');
+  terminalOutput.appendChild(container);
+
+  let i = 0;
+  function typeChar() {
+    if (i < text.length) {
+      container.textContent += text[i];
+      i++;
+      setTimeout(typeChar, 40);
+    } else {
+      if(callback) callback();
+    }
+  }
+
+  if(text === ""){
+    container.innerHTML = "&nbsp;";
+    if(callback) callback();
+  } else {
+    typeChar();
+  }
+}
+
+function typeNextBlock() {
+  if(blockIndex >= contentBlocks.length){
+    activatePrompt();
+    return;
+  }
+  const text = contentBlocks[blockIndex];
+  const isCodeBlock = (blockIndex === 6);
+  typeLine(text, isCodeBlock, () => {
+    blockIndex++;
+    setTimeout(typeNextBlock, 250);
+  });
+}
+
+/* -------------------- PROMPT & KOMUTLAR -------------------- */
+const promptLine    = document.getElementById('prompt-line');
+const promptInputEl = document.getElementById('prompt-input');
+
+let promptBuffer = "";
+let promptActive = false;
+
+function activatePrompt(){
+  promptLine.style.display = "block";
+  promptActive = true;
+  window.addEventListener('keydown', handleKeyDown);
+}
+
+function handleKeyDown(e){
+  if(!promptActive) return;
+
+  if(e.key === "Enter"){
+    const cmd = promptBuffer.trim();
+    handleCommand(cmd);
+    promptBuffer = "";
+    promptInputEl.textContent = "";
+  } else if(e.key === "Backspace"){
+    promptBuffer = promptBuffer.slice(0, -1);
+    promptInputEl.textContent = promptBuffer;
+  } else if(e.key.length === 1){
+    promptBuffer += e.key;
+    promptInputEl.textContent = promptBuffer;
+  }
+}
+
+function appendResponse(text){
+  const line = document.createElement('div');
+  line.textContent = text;
+  terminalOutput.appendChild(line);
+  terminalOutput.scrollTop = terminalOutput.scrollHeight;
+}
+
+function handleCommand(cmd){
+  const lower = cmd.toLowerCase();
+
+  if(lower === "stay"){
+    appendResponse("CrowWatch: staying in the dark layer...");
+  } 
+  else if(lower === "exit"){
+    document.body.innerHTML = "";
+    document.body.style.background = "#000";
+  } 
+  else if(lower === "help"){
+    appendResponse("available commands: stay, exit, help, whoami, trace, crow, flag");
+  } 
+  else if(lower === "whoami"){
+    appendResponse("just a signal in the noise.");
+  } 
+  else if(lower === "trace"){
+    appendResponse("attempting to trace origin… failed. you’re deeper than expected.");
+  } 
+  else if(lower === "crow"){
+    appendResponse("observing the watchers… silent and unseen.");
+  }
+  else if(lower === "flag"){
+    appendResponse("CrowWatch: decoding signal...");
+    setTimeout(() => {
+      appendResponse("EVERYTHING IS AN ILLUSION");
+    }, 600);
+  }
+  else if(cmd === ""){
+    appendResponse("");
+  } 
+  else {
+    appendResponse("unknown command: " + cmd);
+  }
+}
+
+/* Başlat */
+typeNextBlock();
+</script>
+
+</body>
+</html>
+
+
+
+

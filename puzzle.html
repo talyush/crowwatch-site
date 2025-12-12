@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CrowWatch // mini-ctf node</title>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm/css/xterm.css" />
+<link href="https://fonts.googleapis.com/css2?family=Ubuntu+Mono&display=swap" rel="stylesheet">
+
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    font-family: 'Ubuntu Mono', monospace;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #ccc;
+    background: radial-gradient(circle at top, #020617 0%, #02010f 45%, #000 100%);
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.12;
+    background-image:
+      radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+    background-size: 3px 3px;
+    mix-blend-mode: soft-light;
+  }
+
+  #terminal-shell {
+    position: relative;
+    width: 1000px;
+    max-width: 95vw;
+    height: 620px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #050505;
+    box-shadow: 0 18px 45px rgba(0,0,0,0.6);
+    z-index: 1;
+  }
+
+  #terminal-header {
+    height: 30px;
+    background: linear-gradient(to bottom, #2b2b2b, #1b1b1b);
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    box-sizing: border-box;
+    border-bottom: 1px solid #000;
+  }
+
+  .window-buttons {
+    display: flex;
+    gap: 6px;
+    margin-right: 10px;
+  }
+
+  .win-btn {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+  }
+
+  .win-close { background: #ff5f57; }
+  .win-minimize { background: #febc2e; }
+  .win-maximize { background: #28c840; }
+
+  #terminal-title {
+    font-size: 13px;
+    color: #b5b5b5;
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  #terminal-title span.mode {
+    font-size: 11px;
+    color: #777;
+  }
+
+  #terminal-wrapper {
+    width: 100%;
+    height: calc(100% - 30px);
+    background: #000;
+    border-radius: 0 0 10px 10px;
+  }
+
+  #terminal {
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    padding: 10px;
+    box-sizing: border-box;
+  }
+
+  #footer-note {
+    position: absolute;
+    bottom: 6px;
+    right: 12px;
+    font-size: 10px;
+    color: #555;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+
+<div id="terminal-shell">
+  <div id="terminal-header">
+    <div class="window-buttons">
+      <div class="win-btn win-close"></div>
+      <div class="win-btn win-minimize"></div>
+      <div class="win-btn win-maximize"></div>
+    </div>
+    <div id="terminal-title">
+      <span>CrowWatch // mini-ctf node</span>
+      <span class="mode">mode: decode</span>
+    </div>
+  </div>
+
+  <div id="terminal-wrapper">
+    <div id="terminal"></div>
+  </div>
+
+  <div id="footer-note">
+    // CrowWatch: some doors only open for those who read.
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/xterm/lib/xterm.js"></script>
+<script>
+  // --------- TERMINAL SETUP ---------
+  const term = new Terminal({
+    cursorBlink: true,
+    fontFamily: 'Ubuntu Mono, monospace',
+    fontSize: 16,
+    lineHeight: 1.3,
+    theme: { background:'#000', foreground:'#ccc' },
+    scrollback: 2000,
+  });
+  term.open(document.getElementById('terminal'));
+
+  // --------- ---------
+  //
+  const flagParts = ["stop","playing","with","noise"];
+  const REAL_FLAG = "CW{" + flagParts.join("_") + "}";
+
+  function normalize(input){
+    return String(input || "").trim();
+  }
+
+  // --------- BANNER & LOG METİNLERİ ---------
+  const bannerLines = [
+    "CrowWatch // mini-ctf node",
+    "-----------------------------------------------",
+    "[INFO] this node hides a flag in plain sight.",
+    "[HINT] read the source, not just the output.",
+    ""
+  ];
+
+  const preLines = [
+    "[00:00:01] [BOOT]   puzzle node online.",
+    "[00:00:02] [INFO]   telemetry feed: minimal.",
+    "[00:00:03] [HINT]   somewhere in this code, a CW{...} flag exists.",
+    "[00:00:04] [NOTE]   when you think you've found it, submit it below.",
+    ""
+  ];
+
+  function typeLine(line, callback){
+    let i = 0;
+    function writeChar(){
+      if (i < line.length){
+        term.write(line[i]);
+        i++;
+        setTimeout(writeChar, 40);
+      } else {
+        term.write("\r\n");
+        if (callback) callback();
+      }
+    }
+    writeChar();
+  }
+
+  let bannerIndex = 0;
+  function typeBannerNext(){
+    if (bannerIndex < bannerLines.length){
+      typeLine(bannerLines[bannerIndex], () => {
+        bannerIndex++;
+        typeBannerNext();
+      });
+    } else {
+      typeLogsNext();
+    }
+  }
+
+  let logIndex = 0;
+  function typeLogsNext(){
+    if (logIndex < preLines.length){
+      typeLine(preLines[logIndex], () => {
+        logIndex++;
+        typeLogsNext();
+      });
+    } else {
+      term.write("> ");
+      term.focus();
+      term.onData(handleInput);
+    }
+  }
+
+  typeBannerNext();
+
+  // --------- INPUT HANDLING ---------
+  let inputBuffer = "";
+
+  function handleInput(data){
+    for (let char of data){
+      if (char === '\r'){ // Enter
+        term.write('\r\n');
+        processFlag(inputBuffer);
+        inputBuffer = "";
+        // tekrar prompt
+        term.write("> ");
+      } else if (char === '\u007F'){ // Backspace
+        if (inputBuffer.length > 0) {
+          inputBuffer = inputBuffer.slice(0,-1);
+          term.write('\b \b');
+        }
+      } else {
+        inputBuffer += char;
+        term.write(char);
+      }
+    }
+  }
+
+  function processFlag(userInput){
+    const val = normalize(userInput);
+
+    if (!val){
+      term.writeln("no signal received. provide a flag in CW{...} format.");
+      return;
+    }
+
+    if (val === REAL_FLAG){
+      term.writeln("");
+      term.writeln("signal_found");
+      term.writeln("opening hidden layer...");
+      setTimeout(() => {
+        // burada aynı klasördeki layer.html'e geçiyoruz
+        window.location.href = "layer.html";
+      }, 900);
+    } else {
+      term.writeln("invalid flag. the noise is still winning.");
+    }
+  }
+
+  console.debug("CrowWatch puzzle ready. REAL_FLAG is constructed from flagParts.");
+</script>
+</body>
+</html>
+
+
+
+
+

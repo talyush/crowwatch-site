@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>CrowWatch — Surface Layer</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600&family=Source+Code+Pro&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #050509;
+      --bg-alt: #0a0a11;
+      --fg: #e5e5e5;
+      --accent: #f1c40f;
+      --accent-soft: rgba(241, 196, 15, 0.12);
+      --border: #2a2a3a;
+      --muted: #888ca0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #191926 0%, #050509 55%, #000 100%);
+      color: var(--fg);
+      font-family: 'Space Grotesk', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      min-height: 100vh;
+      padding: 32px 20px 48px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .noise-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.18;
+      background-image: radial-gradient(circle, rgba(255,255,255,0.08) 1px, transparent 1px);
+      background-size: 3px 3px;
+      mix-blend-mode: soft-light;
+      z-index: -1;
+    }
+
+    .page {
+      width: 100%;
+      max-width: 1080px;
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.05);
+      background: linear-gradient(135deg, rgba(10,10,18,0.96), rgba(4,4,8,0.98));
+      box-shadow: 0 26px 60px rgba(0,0,0,0.8);
+      padding: 26px 26px 30px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .logo-block {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(241,196,15,0.7);
+      background: radial-gradient(circle at 30% 20%, #f1c40f 0, #f39c12 35%, #111 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Source Code Pro', monospace;
+      font-size: 16px;
+      color: #050509;
+      text-shadow: 0 0 6px rgba(0,0,0,0.7);
+    }
+
+    .logo-text-title {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+    }
+
+    .logo-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    nav {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .nav-btn {
+      border-radius: 999px;
+      border: 1px solid rgba(241,196,15,0.45);
+      padding: 6px 13px;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: rgba(241,196,15,0.12);
+      color: var(--fg);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+    }
+
+    .nav-btn span {
+      font-size: 14px;
+    }
+
+    .nav-btn:hover {
+      background: rgba(241,196,15,0.2);
+      box-shadow: 0 0 14px rgba(241,196,15,0.32);
+      transform: translateY(-1px);
+    }
+
+    .nav-btn.secondary {
+      border-color: rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.03);
+    }
+
+    .nav-btn.secondary:hover {
+      background: rgba(255,255,255,0.06);
+      box-shadow: 0 0 10px rgba(0,0,0,0.5);
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 2.1fr) minmax(0, 1.5fr);
+      gap: 20px;
+    }
+
+    @media (max-width: 880px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* LEFT: HERO / CROWWATCH DESCRIPTION */
+
+    .hero-card {
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: radial-gradient(circle at top left, rgba(241,196,15,0.14) 0, transparent 52%), rgba(8,8,16,0.98);
+      padding: 18px 18px 20px;
+    }
+
+    .hero-badge-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(241,196,15,0.5);
+      background: rgba(4,4,8,0.92);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 6px rgba(241,196,15,0.9);
+    }
+
+    .hero-title {
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+
+    .hero-sub {
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.1fr);
+      gap: 16px;
+      align-items: flex-start;
+    }
+
+    @media (max-width: 720px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .hero-text-block {
+      font-size: 13px;
+      line-height: 1.7;
+      color: #d0d2e0;
+    }
+
+    .hero-text-block strong {
+      color: #f7f7f7;
+      font-weight: 500;
+    }
+
+    .stat-block {
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.06);
+      background: radial-gradient(circle at top, rgba(255,255,255,0.05) 0, rgba(16,16,24,0.96) 55%);
+      padding: 10px 11px;
+      font-family: 'Source Code Pro', monospace;
+      font-size: 12px;
+      color: #d8d8e8;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-big {
+      font-size: 18px;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .stat-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: #a5a8bf;
+    }
+
+    /* Mini log terminal on left */
+
+    .mini-log {
+      margin-top: 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(0,0,0,0.9);
+      background: #050507;
+      padding: 8px 9px;
+      font-family: 'Source Code Pro', monospace;
+      font-size: 11px;
+      color: #cfd2f3;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .mini-log::before {
+      content: "crowwatch.log";
+      position: absolute;
+      top: 4px;
+      right: 8px;
+      font-size: 9px;
+      color: rgba(255,255,255,0.28);
+    }
+
+    .mini-log-line {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mini-log-line span.tag {
+      color: #6bb9f0;
+    }
+
+    .mini-log-line span.ok {
+      color: #2ecc71;
+    }
+
+    .mini-log-line span.warn {
+      color: #f39c12;
+    }
+
+    /* RIGHT: SECURITY NOTES + ABOUT + RECON */
+
+    .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: radial-gradient(circle at top right, rgba(241,196,15,0.06) 0, transparent 52%), rgba(5,5,12,0.98);
+      padding: 14px 14px 15px;
+      font-size: 13px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .card-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.12);
+      padding: 3px 8px;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .pill-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #2ecc71;
+      box-shadow: 0 0 5px rgba(46,204,113,0.7);
+    }
+
+    ul.security-list {
+      list-style: none;
+      margin-top: 4px;
+    }
+
+    ul.security-list li {
+      padding-left: 14px;
+      position: relative;
+      margin-bottom: 4px;
+      line-height: 1.6;
+    }
+
+    ul.security-list li::before {
+      content: "▹";
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      font-size: 11px;
+      top: 0;
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 720px) {
+      .about-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .about-meta {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .tagline {
+      font-size: 11px;
+      font-style: italic;
+      color: #c0c4ff;
+      margin-top: 6px;
+    }
+
+    .github-links {
+      font-family: 'Source Code Pro', monospace;
+      font-size: 11px;
+      background: #050509;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.06);
+      padding: 7px 9px;
+      max-height: 90px;
+      overflow: auto;
+    }
+
+    .github-links a {
+      color: #9bd5ff;
+      text-decoration: none;
+      word-break: break-all;
+    }
+
+    .github-links a:hover {
+      text-decoration: underline;
+    }
+
+    /* Mini recon simulation */
+
+    .recon-input-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .recon-input {
+      background: #050509;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.12);
+      padding: 5px 8px;
+      font-family: 'Source Code Pro', monospace;
+      font-size: 11px;
+      color: var(--fg);
+      min-width: 0;
+      flex: 1;
+    }
+
+    .recon-btn {
+      font-family: 'Source Code Pro', monospace;
+      font-size: 11px;
+      border-radius: 6px;
+      border: 1px solid rgba(241,196,15,0.7);
+      background: rgba(241,196,15,0.1);
+      color: var(--fg);
+      padding: 5px 10px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .recon-btn:hover {
+      background: rgba(241,196,15,0.22);
+    }
+
+    .recon-output {
+      background: #020307;
+      border-radius: 8px;
+      border: 1px solid rgba(0,0,0,0.8);
+      font-family: 'Source Code Pro', monospace;
+      font-size: 11px;
+      padding: 6px 7px;
+      min-height: 52px;
+      max-height: 120px;
+      overflow-y: auto;
+      color: #c9f3ff;
+      white-space: pre-wrap;
+    }
+
+    footer {
+      margin-top: 18px;
+      font-size: 10px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .footer-right {
+      font-family: 'Source Code Pro', monospace;
+    }
+
+  </style>
+</head>
+<body>
+<div class="noise-overlay"></div>
+
+<div class="page">
+  <header>
+    <div class="logo-block">
+      <div class="logo-circle">C</div>
+      <div>
+        <div class="logo-text-title">CrowWatch</div>
+        <div class="logo-sub">port-scanning &amp; recon playground</div>
+      </div>
+    </div>
+
+    <nav>
+      <button class="nav-btn" onclick="scrollToSection('project')">
+        <span>●</span>
+        Discover project
+      </button>
+      <button class="nav-btn secondary" onclick="scrollToSection('security')">
+        <span>⚠</span>
+        Security notes
+      </button>
+      <button class="nav-btn secondary" onclick="scrollToSection('about')">
+        <span>☰</span>
+        About / GitHub
+      </button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- LEFT: CROWWATCH DESCRIPTION / HERO -->
+    <section id="project" class="hero-card">
+      <div class="hero-badge-row">
+        <div class="badge">
+          <span class="badge-dot"></span>
+          RECON TOOL · EXPERIMENTAL
+        </div>
+        <div style="font-size:11px; color:var(--muted);">
+          // crowwatch: practice node for *seeing what others ignore*
+        </div>
+      </div>
+
+      <h1 class="hero-title">Make the invisible part of the story.</h1>
+      <p class="hero-sub">
+        CrowWatch is a small recon tool that scans domains, maps open ports and turns
+        “background noise” into something readable. It is not just about finding services —
+        it is about understanding how much of yourself leaks into the network.
+      </p>
+
+      <div class="hero-grid">
+        <div class="hero-text-block">
+          CrowWatch started from a simple question:
+          <strong>“What if I treat every unknown server like a story that wants to be decoded?”</strong>
+          <br><br>
+          Instead of focusing only on aggressive exploitation, this project leans into
+          <strong>observation, mapping and awareness</strong>. The goal is to:
+          <br>
+          – reveal exposed ports and unexpected services,<br>
+          – visualize how “random” configurations become patterns,<br>
+          – remind users that every open door is a decision someone forgot they made.
+          <br><br>
+          In that sense, CrowWatch is half-tool, half-mindset: a way to look at the network
+          and ask, “What is visible here that was never meant to be visible?”
+        </div>
+
+        <div>
+          <div class="stat-block">
+            <div class="stat-label">current node</div>
+            <div class="stat-big">crowwatch v0.1</div>
+            <div class="stat-line">
+              <span>domain recon · port mapping</span>
+              <span style="font-size:10px; color:#7f8c8d;">status: experimental only</span>
+            </div>
+          </div>
+
+          <div class="mini-log">
+            <div class="mini-log-line">
+              [00:00:01] <span class="tag">[INFO]</span> crowwatch node online
+            </div>
+            <div class="mini-log-line">
+              [00:00:02] <span class="ok">[OK]</span>   recon module loaded
+            </div>
+            <div class="mini-log-line">
+              [00:00:03] <span class="warn">[WARN]</span> user awareness: &lt;depends on you&gt;
+            </div>
+            <div class="mini-log-line">
+              [00:00:04] <span class="tag">[HINT]</span> the quiet ports are often the loudest.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+<!-- --------------------------- -->
+<!-- TOOLBOX SECTION -->
+<!-- --------------------------- -->
+
+<section class="toolbox">
+    <h2 class="section-title">Toolbox</h2>
+    <p class="section-subtitle">The tools that shape my reconnaissance workflow.</p>
+
+    <div class="tool-grid">
+        <a href="https://nmap.org" target="_blank" class="tool-card">
+            <h3>Nmap</h3>
+            <p>Network discovery & port scanning.</p>
+        </a>
+
+        <a href="https://github.com/OJ/gobuster" target="_blank" class="tool-card">
+            <h3>Gobuster</h3>
+            <p>Directory & DNS brute forcing.</p>
+        </a>
+
+        <a href="https://who.is" target="_blank" class="tool-card">
+            <h3>Whois</h3>
+            <p>Domain ownership & registrar data.</p>
+        </a>
+
+        <a href="https://github.com/EnableSecurity/wafw00f" target="_blank" class="tool-card">
+            <h3>WAFW00F</h3>
+            <p>Web Application Firewall detection.</p>
+        </a>
+
+        <a href="https://github.com/projectdiscovery/subfinder" target="_blank" class="tool-card">
+            <h3>Subfinder</h3>
+            <p>Subdomain enumeration at scale.</p>
+        </a>
+
+
+<!-- --------------------------- -->
+<!-- QUICK KNOWLEDGE SECTION -->
+<!-- --------------------------- -->
+<section class="quick-knowledge">
+    <h2 class="section-title">Quick Knowledge</h2>
+    <p class="section-subtitle">Small insights. Big impact.</p>
+
+    <div class="knowledge-grid">
+        <a href="dorking.html" class="knowledge-card">
+            <h3>What is Google Dorking?</h3>
+            <p>Using search engines like a weapon.</p>
+        </a>
+
+        <a href="port.html" class="knowledge-card">
+            <h3>Why Do Ports Matter?</h3>
+            <p>The frontline of every attack surface.</p>
+        </a>
+
+        <a href="xss.html" class="knowledge-card">
+            <h3>What is XSS?</h3>
+            <p>When websites trust user input too much.</p>
+        </a>
+    </div>
+</section>
+
+
+
+    <!-- RIGHT COLUMN -->
+    <div class="right-column">
+      <!-- SECURITY NOTES -->
+      <section id="security" class="card">
+        <div class="pill">
+          <span class="pill-dot"></span>
+          security notes
+        </div>
+        <h2 class="card-title">Why privacy and small habits matter so much.</h2>
+        <p class="card-sub">
+          Big breaches usually start from tiny details someone ignored. CrowWatch is a reminder
+          that every port, header and cookie is a piece of your story.
+        </p>
+        <ul class="security-list">
+          <li><strong>Do not run random code blindly.</strong> Verify sources, read before you execute.</li>
+          <li><strong>Treat unknown links as hostile by default.</strong> Curiosity is good; blind trust is not.</li>
+          <li><strong>Use strong, unique passwords</strong> and a password manager instead of “memory-only security”.</li>
+          <li><strong>Enable multi-factor authentication</strong> wherever it’s available.</li>
+          <li><strong>Assume that public Wi‑Fi is observed.</strong> Use VPNs and encrypted tunnels when possible.</li>
+          <li><strong>Keep your systems updated.</strong> Patching is boring — and that’s exactly why attackers love it.</li>
+        </ul>
+      </section>
+
+      <!-- ABOUT + GITHUB + MINI RECON -->
+      <section id="about" class="card">
+        <h2 class="card-title">The human behind CrowWatch</h2>
+        <p class="card-sub">
+          A 12th‑grade student aiming for MIT, building a small stack of tools, ideas and questions.
+        </p>
+
+        <div class="about-grid">
+          <div class="about-meta">
+            I like
+            <strong>cyber security, offensive mindset, Mr. Robot‑style storytelling</strong>,
+            and <strong>electric guitar</strong>.
+            <br><br>
+            Most of my projects are small, but they share the same theme:
+            learning to read systems deeply — not just use them.
+            <div class="tagline">
+              “If there is a blind spot, I want to understand it.  
+              If something is invisible, I want to know why.”
+            </div>
+          </div>
+
+          <div>
+            <div style="font-size:11px; color:var(--muted); margin-bottom:4px;">
+              GitHub projects
+            </div>
+            <div class="github-links">
+              <span>$ </span><a href="https://github.com/talyush/mitnick-tool" target="_blank">github.com/talyush/mitnick-tool</a><br>
+              <span>$ </span><a href="https://github.com/talyush/crowwatch" target="_blank">github.com/talyush/crowwatch</a><br>
+              <span>$ </span><a href="https://github.com/talyush/mr_robo_terminal" target="_blank">github.com/talyush/mr_robo_terminal</a>
+            </div>
+
+            <div style="margin-top:10px; font-size:11px; color:var(--muted);">
+              Mini recon simulation (front-end only):
+            </div>
+            <div class="recon-input-row">
+              <input id="recon-input" class="recon-input" placeholder="example: target.corp" />
+              <button class="recon-btn" onclick="runRecon()">run scan</button>
+            </div>
+            <div id="recon-output" class="recon-output">
+              $ waiting for target...
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer>
+    <div>Note: CrowWatch here is a <strong>safe, demo-only version</strong> — no real scanning is performed in this layer.</div>
+    <div class="footer-right">
+      crowwatch::surface-layer &gt; status: <span style="color:#2ecc71;">idle</span>
+    </div>
+  </footer>
+</div>
+
+<script>
+  function scrollToSection(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function runRecon() {
+    const input = document.getElementById('recon-input');
+    const out = document.getElementById('recon-output');
+    const target = (input.value || '').trim();
+
+    if (!target) {
+      out.textContent = '$ please provide a target domain first.';
+      return;
+    }
+
+    const lines = [
+      $ crowwatch --scan ${target},
+      [+] resolving DNS records...,
+      [+] probing common ports (80, 443, 22, 8080, 3306, 5432)...,
+      [+] observing response patterns...,
+      [!] note: this is a simulated view. real recon belongs in a lab, not a browser.,
+      scan finished. the question is not “what is open?”,,
+      it is “why was it left open like this?”.
+    ];
+
+    out.textContent = '';
+    let i = 0;
+    function step() {
+      if (i < lines.length) {
+        out.textContent += lines[i] + '\n';
+        i++;
+        setTimeout(step, 550);
+      }
+    }
+    step();
+  }
+</script>
+</body>
+</html>
+

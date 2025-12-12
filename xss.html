@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XSS Basics — CrowWatch Notes</title>
+
+    <style>
+        body {
+            margin: 0;
+            background: #0a0a0a;
+            font-family: 'Courier New', monospace;
+            color: #e2e2e2;
+        }
+
+        .wrapper {
+            max-width: 900px;
+            margin: 60px auto;
+            padding: 20px;
+            background: rgba(20, 20, 20, 0.7);
+            border-radius: 14px;
+            box-shadow: 0px 0px 40px rgba(0,0,0,0.8);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        h1 {
+            font-size: 32px;
+            margin-bottom: 5px;
+            color: #00eaff;
+            letter-spacing: 1px;
+        }
+
+        h2 {
+            color: #00ffc8;
+            margin-top: 35px;
+        }
+
+        p {
+            line-height: 1.7;
+            font-size: 17px;
+        }
+
+        .code-box {
+            background: #111;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 10px;
+            border: 1px solid #222;
+            overflow-x: auto;
+            color: #00ffb3;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 10px 20px;
+            border-radius: 8px;
+            background: #00eaff22;
+            border: 1px solid #00eaff55;
+            color: #00eaff;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+
+        .back:hover {
+            background: #00eaff55;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrapper">
+        <h1>XSS — Cross-Site Scripting</h1>
+        <p><i>When websites trust user input a little too much.</i></p>
+
+        <h2>What is XSS?</h2>
+        <p>
+            XSS is a vulnerability that lets attackers inject malicious JavaScript into web pages.
+            When the victim loads the page, the script executes inside their browser — as if it were a
+            trusted part of the site.  
+        </p>
+
+        <h2>Why is it dangerous?</h2>
+        <p>
+            Because a successful XSS attack can:
+        </p>
+        <ul>
+            <li>Steal cookies & session tokens</li>
+            <li>Impersonate users</li>
+            <li>Modify page content</li>
+            <li>Spread worms across the site</li>
+        </ul>
+
+        <h2>Example of a vulnerable input field:</h2>
+        <div class="code-box">
+            &lt;input type="text" name="username"&gt;<br>
+            <br>
+            Attacker injects:<br>
+            &lt;script&gt;alert('XSS')&lt;/script&gt;
+        </div>
+
+        <h2>Secure version:</h2>
+        <div class="code-box">
+            sanitize(input)<br>
+            escapeHTML(input)
+        </div>
+
+        <h2>How to protect yourself</h2>
+        <ul>
+            <li>Always sanitize user input</li>
+            <li>Use Content Security Policy (CSP)</li>
+            <li>Escape HTML before rendering</li>
+            <li>Avoid inline JavaScript</li>
+        </ul>
+
+        <a href="main.html" class="back">⟵ Back to Home</a>
+    </div>
+</body>
+</html>

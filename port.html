@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Why Ports Matter?</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #0d0d0d;
+            font-family: "Courier New", monospace;
+            color: #e6e6e6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            text-shadow: 0 0 4px rgba(255,255,255,0.08);
+        }
+
+        .container {
+            width: 80%;
+            max-width: 900px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 30px;
+            border-radius: 12px;
+            backdrop-filter: blur(6px);
+            box-shadow: 0 0 25px rgba(0,0,0,0.6);
+            animation: fadeIn 0.7s ease-in-out;
+        }
+
+        h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            color: #66b2ff;
+            text-align: center;
+        }
+
+        h2 {
+            margin-top: 30px;
+            margin-bottom: 10px;
+            color: #4da6ff;
+        }
+
+        p {
+            line-height: 1.6;
+            font-size: 16px;
+        }
+
+        ul {
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .highlight {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 10px;
+            border-radius: 6px;
+            margin: 15px 0;
+            border-left: 3px solid #66b2ff;
+        }
+
+        a {
+            color: #66b2ff;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Why Do Ports Matter?</h1>
+        <p>
+            Ports are the doors of a system — every communication, every request, every attack starts with one of these doors.
+            Understanding ports means understanding the “entry points” of the digital world.
+        </p>
+
+        <h2>🔹 What Exactly Is a Port?</h2>
+        <p>
+            A port is simply a **number assigned to a process or service**.  
+            Example:  
+            <span class="highlight">80 → HTTP (web browsers)<br>443 → HTTPS<br>22 → SSH (remote login)<br>3306 → MySQL</span>
+        </p>
+
+        <h2>🔹 Why Hackers Care About Ports</h2>
+        <p>Because ports tell them **what is running**, **how it communicates**, and **how they might break in**.</p>
+
+        <ul>
+            <li>Open ports → possible entry points</li>
+            <li>Closed ports → safer, but still discoverable</li>
+            <li>Filtered ports → firewalls are watching</li>
+        </ul>
+
+        <h2>🔹 Real-World Attack Examples</h2>
+        <div class="highlight">
+            ❗ Port 22 open? → Brute-force SSH attacks  
+            ❗ Port 3306 open? → Database extraction  
+            ❗ Port 21 open? → Anonymous FTP abuse  
+            ❗ Port 445 open? → EternalBlue (WannaCry)
+        </div>
+
+        <h2>🔹 How Port Scanning Works</h2>
+        <p>
+            Tools like <strong>Nmap</strong> send packets to ports and analyze responses:
+        </p>
+        <ul>
+            <li>SYN scan → Stealthy & fast</li>
+            <li>UDP scan → Silent but slow</li>
+            <li>Service enumeration → "What exactly runs here?"</li>
+        </ul>
+
+        <h2>🔹 The Core Idea</h2>
+        <p class="highlight">
+            <strong>“If you control the ports, you control the surface.”</strong><br>
+            Cybersecurity starts with knowing what’s open — and why.
+        </p>
+
+        <p style="text-align:center; margin-top:30px;">
+            <a href="main.html">&larr; Back to Home</a>
+        </p>
+    </div>
+</body>
+</html>
